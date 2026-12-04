@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titre %}Créer un compte{% endblock %}
+{% block contenu %}
+<section class="section">
+  <div class="conteneur carte-auth">
+    <h1>Créer un compte</h1>
+    <p class="texte-doux">Votre compte vous permet de commander et de retrouver l'historique de vos commandes.</p>
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
+    <form method="post" class="formulaire">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ suite }}">
+      <label>Nom et prénom
+        <input type="text" name="nom" maxlength="100" required autocomplete="name" value="{{ form.nom or '' }}">
+      </label>
+      <label>E-mail
+        <input type="email" name="email" maxlength="200" required autocomplete="email" value="{{ form.email or '' }}">
+      </label>
+      <label>Mot de passe <span class="texte-doux petit">(8 caractères minimum)</span>
+        <input type="password" name="mot_de_passe" minlength="8" required autocomplete="new-password">
+      </label>
+      <label>Confirmer le mot de passe
+        <input type="password" name="confirmation" minlength="8" required autocomplete="new-password">
+      </label>
+      <button type="submit" class="bouton">Créer mon compte</button>
+    </form>
+    <p class="texte-centre">Déjà inscrit(e) ?
+      <a class="lien" href="{{ url_for('connexion_page', next=suite) }}">Se connecter</a></p>
+  </div>
+</section>
+{% endblock %}

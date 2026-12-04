@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titre %}Panier{% endblock %}
+{% block contenu %}
+<section class="bandeau">
+  <div class="conteneur">
+    <h1>Votre panier</h1>
+    <p>Vérifiez vos produits, choisissez la date de retrait et précisez vos souhaits.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur">
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
+
+    {% if lignes %}
+      <div class="panier">
+        <div class="panier-lignes">
+          {% for l in lignes %}
+            <div class="panier-ligne">
+              <div class="panier-vignette">
+                <span aria-hidden="true">{{ l.Emoji }}</span>
+                {% if l.Image %}<img src="{{ l.Image | image_src }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+              </div>
+              <div class="panier-info">
+                <strong>{{ l.Nom }}</strong>
+                <span class="texte-doux">{{ l.Unite }} · {{ l.Prix | prix }}</span>
+              </div>
+              <form method="post" action="{{ url_for('panier_modifier') }}" class="panier-qte">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="produit_id" value="{{ l.Id }}">
+                <label class="visuellement-cache" for="q{{ l.Id }}">Quantité</label>
+                <input id="q{{ l.Id }}" type="number" name="quantite" min="0" max="{{ boutique.quantite_max }}" value="{{ l.Quantite }}">
+                <button type="submit" class="lien-bouton">Mettre à jour</button>
+              </form>
+              <form method="post" action="{{ url_for('panier_modifier') }}">
+                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                <input type="hidden" name="produit_id" value="{{ l.Id }}">
+                <input type="hidden" name="quantite" value="0">
+                <button type="submit" class="lien-bouton lien-danger" aria-label="Retirer {{ l.Nom }}">Retirer</button>
+              </form>
+              <div class="panier-sous-total">{{ l.SousTotal | prix }}</div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <aside class="panier-resume">
+          <div class="panier-total"><span>Total</span><strong>{{ total | prix }}</strong></div>
+          <p class="texte-doux petit">Paiement au retrait. Commande au moins {{ boutique.delai_jours }} jours à l'avance.</p>
+
+          {% if client %}
+            <form method="post" action="{{ url_for('commander') }}" class="formulaire formulaire-compact">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <label>Date de retrait
+                <input type="date" name="date_retrait" min="{{ date_min.isoformat() }}" value="{{ date_min.isoformat() }}" required>
+              </label>
+              <label>Message (facultatif)
+                <textarea name="message" rows="4" maxlength="2000"
+                  placeholder="Ex. : inscription « Joyeux anniversaire Léa », sans fruits à coque, retrait vers 16 h…"></textarea>
+              </label>
+              <button type="submit" class="bouton">Valider la commande</button>
+            </form>
+          {% else %}
+            <p>Connectez-vous pour valider votre commande et retrouver son suivi dans votre espace.</p>
+            <a href="{{ url_for('connexion_page', next=url_for('panier_page')) }}" class="bouton">Se connecter</a>
+            <a href="{{ url_for('inscription', next=url_for('panier_page')) }}" class="lien bloc">Créer un compte</a>
+          {% endif %}
+        </aside>
+      </div>
+    {% elif not erreur %}
+      <div class="vide-bloc">
+        <p>Votre panier est vide.</p>
+        <a href="{{ url_for('carte') }}" class="bouton">Voir la carte</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

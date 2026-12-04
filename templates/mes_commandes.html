@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titre %}Mes commandes{% endblock %}
+{% block contenu %}
+<section class="bandeau">
+  <div class="conteneur">
+    <h1>Mes commandes</h1>
+    <p>Bonjour {{ client.nom }}, voici l'historique et le suivi de vos commandes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur">
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
+
+    {% for c in commandes %}
+      <article class="commande">
+        <header class="commande-entete">
+          <div>
+            <h2>Commande n° {{ c.Id }}</h2>
+            <p class="texte-doux petit">Passée le {{ c.DateCommande | date_fr }} · retrait le <strong>{{ c.DateRetrait | date_fr }}</strong></p>
+          </div>
+          <span class="statut statut-{{ c.Statut | statut_classe }}">{{ c.Statut }}</span>
+        </header>
+        <table class="commande-lignes">
+          <thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th>Sous-total</th></tr></thead>
+          <tbody>
+            {% for l in c.lignes %}
+              <tr><td>{{ l.Nom }}</td><td>{{ l.Quantite }}</td><td>{{ l.Prix | prix }}</td><td>{{ (l.Prix * l.Quantite) | prix }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td><strong>{{ c.Total | prix }}</strong></td></tr></tfoot>
+        </table>
+        {% if c.Message %}<p class="commande-message"><strong>Votre message :</strong> {{ c.Message }}</p>{% endif %}
+      </article>
+    {% else %}
+      {% if not erreur %}
+        <div class="vide-bloc">
+          <p>Vous n'avez pas encore passé de commande.</p>
+          <a href="{{ url_for('carte') }}" class="bouton">Découvrir la carte</a>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

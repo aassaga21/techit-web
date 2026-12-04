@@ -1,0 +1,2 @@
+Déposez ici vos photos (JPG ~800x600, < 300 Ko).
+Puis : UPDATE patisserie.Produits SET Image = N'nom-du-fichier.jpg' WHERE Nom = N'...';

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titre %}À propos{% endblock %}
+{% block contenu %}
+<section class="bandeau">
+  <div class="conteneur">
+    <h1>À propos</h1>
+    <p>La passion de la pâtisserie maison, partagée avec vous.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur a-propos">
+    <div class="a-propos-texte">
+      <h2>Notre histoire</h2>
+      <p>
+        {{ boutique.nom }}, c'est une pâtisserie maison née de l'envie de partager des
+        desserts généreux et réconfortants : layer cakes, tiramisus, crêpes, marbrés et cookies.
+      </p>
+      <p>
+        Chaque commande est préparée à la main, pour la date que vous choisissez,
+        à Saint-Julien-en-Genevois et pour Genève et ses alentours.
+      </p>
+
+      <h2>Comment commander ?</h2>
+      <ol class="etapes">
+        <li><strong>Choisissez</strong> vos pâtisseries et leurs quantités sur <a class="lien" href="{{ url_for('carte') }}">la carte</a>.</li>
+        <li><strong>Créez votre compte</strong> ou connectez-vous depuis le panier.</li>
+        <li><strong>Indiquez la date de retrait</strong> (au moins {{ boutique.delai_jours }} jours à l'avance) et vos précisions.</li>
+        <li><strong>Suivez votre commande</strong> dans « Mes commandes » : en attente, confirmée, prête.</li>
+      </ol>
+    </div>
+    <aside class="a-propos-encart">
+      <span aria-hidden="true">👩‍🍳</span>
+      <h3>Une question ?</h3>
+      <p>Allergies, gâteau sur mesure, grande quantité pour un événement : écrivez-nous.</p>
+      <a href="{{ url_for('contact') }}" class="bouton">Nous contacter</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}
