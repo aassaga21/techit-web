@@ -16,35 +16,17 @@
         <span>{{ boutique.nom }}</span>
       </a>
       <nav class="menu">
+        <a href="{{ url_for('accueil') }}" class="{{ 'actif' if request.endpoint == 'accueil' }}">Accueil</a>
         <a href="{{ url_for('carte') }}" class="{{ 'actif' if request.endpoint == 'carte' }}">Notre carte</a>
-        <a href="{{ url_for('a_propos') }}" class="{{ 'actif' if request.endpoint == 'a_propos' }}">À propos</a>
-        <a href="{{ url_for('contact') }}" class="{{ 'actif' if request.endpoint == 'contact' }}">Contact</a>
-        {% if client %}
-          <a href="{{ url_for('mes_commandes') }}" class="{{ 'actif' if request.endpoint == 'mes_commandes' }}">Mes commandes</a>
-          <form method="post" action="{{ url_for('deconnexion') }}" class="form-inline">
-            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-            <button type="submit" class="lien-bouton">Déconnexion</button>
-          </form>
-        {% else %}
-          <a href="{{ url_for('connexion_page') }}" class="{{ 'actif' if request.endpoint in ('connexion_page', 'inscription') }}">Connexion</a>
-        {% endif %}
-        <a href="{{ url_for('panier_page') }}" class="bouton bouton-petit">
-          Panier{% if nb_articles %} <span class="pastille">{{ nb_articles }}</span>{% endif %}
-        </a>
+        <a href="{{ url_for('contact') }}" class="bouton bouton-petit">Commander</a>
       </nav>
     </div>
   </header>
 
   <main>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="conteneur">
-          {% for categorie, texte in messages %}
-            <p class="alerte alerte-{{ categorie }}">{{ texte }}</p>
-          {% endfor %}
-        </div>
-      {% endif %}
-    {% endwith %}
+    {% if erreur and request.endpoint != 'contact' %}
+      <div class="conteneur"><p class="alerte alerte-erreur">{{ erreur }}</p></div>
+    {% endif %}
     {% block contenu %}{% endblock %}
   </main>
 
@@ -55,7 +37,7 @@
         Pâtisseries maison · {{ boutique.zone }}
       </div>
       <div class="pied-tech">
-        Hébergé sur Azure App Service · données servies par Azure SQL Database
+        Hébergé sur Azure App Service · catalogue servi par Azure SQL Database
       </div>
     </div>
   </footer>

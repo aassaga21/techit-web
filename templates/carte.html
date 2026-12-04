@@ -4,17 +4,18 @@
 <section class="bandeau">
   <div class="conteneur">
     <h1>Notre carte</h1>
-    <p>Choisissez vos douceurs et leurs quantités, puis validez votre commande depuis le panier.</p>
+    <p>Toutes nos douceurs, préparées à la commande.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="conteneur">
-    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
     {% for categorie, produits in categories.items() %}
       <h2 class="categorie">{{ categorie }}</h2>
       <div class="grille">
-        {% for p in produits %}{% include "_produit.html" %}{% endfor %}
+        {% for p in produits %}
+          {% include "_produit.html" %}
+        {% endfor %}
       </div>
     {% else %}
       {% if not erreur %}<p class="vide">Aucun produit disponible pour le moment.</p>{% endif %}
@@ -22,7 +23,7 @@
 
     <div class="appel">
       <p>Une envie particulière, un gâteau d'anniversaire sur mesure ?</p>
-      <a href="{{ url_for('contact') }}" class="bouton">Nous écrire</a>
+      <a href="{{ url_for('contact') }}" class="bouton">Demander un devis</a>
     </div>
   </div>
 </section>

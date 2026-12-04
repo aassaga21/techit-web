@@ -36,7 +36,7 @@ a { color: inherit; }
 .entete-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: "Fraunces", serif; font-weight: 700; font-size: 1.3rem; }
 .logo-icone { font-size: 1.6rem; }
-.menu { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: flex-end; }
+.menu { display: flex; align-items: center; gap: 22px; }
 .menu a { text-decoration: none; font-weight: 500; color: var(--chocolat-doux); }
 .menu a.actif, .menu a:hover { color: var(--framboise); }
 
@@ -90,10 +90,9 @@ a { color: inherit; }
 }
 .carte-produit:hover { transform: translateY(-4px); }
 .produit-visuel {
-  position: relative; height: 180px; display: grid; place-items: center; font-size: 4.2rem;
-  background: linear-gradient(135deg, #fde3ea, #fbeed6); overflow: hidden;
+  height: 150px; display: grid; place-items: center; font-size: 4.2rem;
+  background: linear-gradient(135deg, #fde3ea, #fbeed6);
 }
-.produit-visuel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .produit-corps { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
 .produit-corps h3 { font-size: 1.2rem; }
 .produit-desc { color: var(--chocolat-doux); font-size: .95rem; margin: 0 0 16px; flex: 1; }
@@ -132,74 +131,6 @@ a { color: inherit; }
 .pied { background: var(--chocolat); color: var(--creme); padding: 28px 0; margin-top: 0; }
 .pied-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: .95rem; }
 .pied-tech { opacity: .7; font-size: .85rem; align-self: end; }
-
-/* Ajout au panier */
-.ajout-panier { display: flex; gap: 8px; margin-top: 16px; }
-.ajout-panier select { padding: 6px 8px; border-radius: 999px; border: 1px solid #e6d5c8; background: var(--creme); font: 500 .95rem "Inter", sans-serif; color: var(--chocolat); }
-.ajout-panier .bouton { flex: 1; }
-.pastille { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--blanc); color: var(--framboise); font-size: .8rem; font-weight: 700; }
-.form-inline { display: inline; margin: 0; }
-.lien-bouton { background: none; border: 0; padding: 0; font: 500 1rem "Inter", sans-serif; color: var(--chocolat-doux); cursor: pointer; }
-.lien-bouton:hover { color: var(--framboise); }
-.lien-danger { color: #9b1c1c; font-size: .9rem; }
-.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.texte-doux { color: var(--chocolat-doux); }
-.petit { font-size: .85rem; }
-.texte-centre { text-align: center; margin-top: 18px; }
-.bloc { display: block; margin-top: 12px; text-align: center; }
-.vide-bloc { text-align: center; padding: 40px 0; }
-.alerte-info { background: #e8f0fb; color: #1d4e89; }
-
-/* Panier */
-.panier { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
-.panier-lignes { display: grid; gap: 14px; }
-.panier-ligne { display: grid; grid-template-columns: 64px 1fr auto auto 110px; gap: 16px; align-items: center; background: var(--blanc); padding: 14px 18px; border-radius: var(--rayon); box-shadow: var(--ombre); }
-.panier-vignette { position: relative; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; font-size: 2rem; background: linear-gradient(135deg, #fde3ea, #fbeed6); }
-.panier-vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.panier-info { display: grid; }
-.panier-qte { display: flex; gap: 8px; align-items: center; }
-.panier-qte input { width: 64px; padding: 8px; border-radius: 10px; border: 1px solid #e6d5c8; background: var(--creme); font: 500 1rem "Inter", sans-serif; }
-.panier-sous-total { font-weight: 700; text-align: right; color: var(--framboise); white-space: nowrap; }
-.panier-resume { background: var(--blanc); padding: 24px; border-radius: var(--rayon); box-shadow: var(--ombre); position: sticky; top: 90px; }
-.panier-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.3rem; padding-bottom: 12px; border-bottom: 1px solid var(--creme-fonce); }
-.panier-resume .bouton { width: 100%; text-align: center; }
-.formulaire-compact { padding: 0; box-shadow: none; margin-top: 12px; }
-
-/* Authentification */
-.carte-auth { max-width: 460px; }
-.carte-auth h1 { font-size: 2.2rem; }
-
-/* Commandes */
-.commande { background: var(--blanc); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 22px 26px; margin-bottom: 22px; }
-.commande-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.commande-entete h2 { font-size: 1.4rem; margin: 0; }
-.commande-entete p { margin: 4px 0 0; }
-.statut { padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: .85rem; white-space: nowrap; }
-.statut-attente { background: #fff3d6; color: #8a5a00; }
-.statut-confirmee { background: #e8f0fb; color: #1d4e89; }
-.statut-prete { background: #e6f4ea; color: #1e6b34; }
-.statut-retiree { background: #eee; color: #555; }
-.statut-annulee { background: #fde8e8; color: #9b1c1c; }
-.commande-lignes { width: 100%; border-collapse: collapse; margin-top: 16px; }
-.commande-lignes th, .commande-lignes td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--creme-fonce); }
-.commande-lignes th:not(:first-child), .commande-lignes td:not(:first-child) { text-align: right; }
-.commande-lignes tfoot td { border-bottom: 0; }
-.commande-message { margin: 14px 0 0; padding: 12px 14px; background: var(--creme); border-radius: 12px; }
-
-/* À propos */
-.a-propos { display: grid; grid-template-columns: 1fr 320px; gap: 40px; align-items: start; }
-.a-propos-texte h2 { font-size: 1.6rem; margin-top: 28px; }
-.a-propos-texte h2:first-child { margin-top: 0; }
-.etapes { padding-left: 20px; display: grid; gap: 10px; }
-.a-propos-encart { background: var(--blanc); padding: 28px; border-radius: var(--rayon); box-shadow: var(--ombre); text-align: center; }
-.a-propos-encart > span { font-size: 3rem; }
-
-@media (max-width: 900px) {
-  .panier, .a-propos { grid-template-columns: 1fr; }
-  .panier-ligne { grid-template-columns: 56px 1fr; }
-  .panier-qte, .panier-sous-total { grid-column: 2; text-align: left; }
-  .panier-resume { position: static; }
-}
 
 @media (max-width: 800px) {
   .hero-inner { grid-template-columns: 1fr; }
