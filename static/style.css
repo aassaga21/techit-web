@@ -82,10 +82,11 @@ a { color: inherit; }
 .hero-video .bouton-secondaire:hover { background: #fff; color: var(--chocolat) !important; }
 @media (prefers-reduced-motion: reduce) { .hero-fond { display: none; } }
 
-/* Widget Pinterest à droite de l'accueil (345x714 réduit à 75 %) */
-.hero-epingle { justify-self: center; width: 259px; height: 536px; overflow: hidden;
+/* Widget Pinterest à droite de l'accueil : iframe 345x714 réduite à 90 %,
+   le cadre (hauteur 540px) coupe le bas où Pinterest affiche le titre et l'auteur */
+.hero-epingle { justify-self: center; width: 311px; height: 540px; overflow: hidden;
   border-radius: 22px; box-shadow: var(--ombre); background: var(--blanc); }
-.hero-epingle iframe { width: 345px; height: 714px; border: 0; transform: scale(.75); transform-origin: 0 0; display: block; }
+.hero-epingle iframe { width: 345px; height: 714px; border: 0; transform: scale(.9); transform-origin: 0 0; display: block; }
 .hero-video .hero-inner:has(.hero-epingle) { grid-template-columns: 1.2fr .8fr; }
 
 /* Sections */
