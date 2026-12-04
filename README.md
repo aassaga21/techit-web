@@ -15,12 +15,13 @@
 4. [Étape 2 – Réseau virtuel (VNet)](#étape-2--réseau-virtuel-vnet)
 5. [Étape 3 – Base de données Azure SQL](#étape-3--base-de-données-azure-sql)
 6. [Étape 4 – Application web (App Service)](#étape-4--application-web-app-service)
-7. [Étape 5 – Réseau interne (VMs)](#étape-5--réseau-interne-vms)
-8. [Étape 6 – Sécurisation (NSG & pare-feu SQL)](#étape-6--sécurisation-nsg--pare-feu-sql)
-9. [Étape 7 – Supervision & clôture FinOps](#étape-7--supervision--clôture-finops)
-10. [Écarts par rapport à l'énoncé](#écarts-par-rapport-à-lénoncé)
-11. [Retour d'expérience](#retour-dexpérience)
-12. [Structure du dépôt](#structure-du-dépôt)
+7. [Site vitrine pâtisserie & gestion du catalogue](#site-vitrine-pâtisserie--gestion-du-catalogue)
+8. [Étape 5 – Réseau interne (VMs)](#étape-5--réseau-interne-vms)
+9. [Étape 6 – Sécurisation (NSG & pare-feu SQL)](#étape-6--sécurisation-nsg--pare-feu-sql)
+10. [Étape 7 – Supervision & clôture FinOps](#étape-7--supervision--clôture-finops)
+11. [Écarts par rapport à l'énoncé](#écarts-par-rapport-à-lénoncé)
+12. [Retour d'expérience](#retour-dexpérience)
+13. [Structure du dépôt](#structure-du-dépôt)
 
 ---
 
@@ -31,7 +32,7 @@ flowchart LR
     user([Utilisateur Internet]) -- HTTPS --> app
 
     subgraph rg[rg-techit-prod-aa · Sweden Central]
-        app[App Service F1<br/>app-techit-web-aa<br/>Python 3.12 / Flask]
+        app[App Service F1<br/>app-techit-web-aa<br/>Site pâtisserie Flask]
 
         subgraph vnet[vnet-techit-prod-aa · 10.0.0.0/16]
             subgraph pub[snet-public · 10.0.1.0/24]
@@ -166,7 +167,54 @@ App Service → **Variables d'environnement** → **Chaînes de connexion** :
 
 L'application la lit via la variable `SQLAZURECONNSTR_TechitDb` – **aucun mot de passe dans le code**.
 
-✅ Page *« Connexion à sqldb-techit-clients réussie – 10 clients affichés »* en HTTPS.
+✅ Première version : page *« Connexion à sqldb-techit-clients réussie – 10 clients affichés »* (table `SalesLT.Customer`) en HTTPS.
+
+---
+
+## Site vitrine pâtisserie & gestion du catalogue
+
+L'application de démonstration a ensuite été remplacée par un **site vitrine de pâtisserie maison** (« Les Douceurs d'Alex », Saint-Julien-en-Genevois & Genève), connecté à la même base `sqldb-techit-clients`.
+
+| Page | Interaction avec la base |
+|------|--------------------------|
+| **Accueil** `/` | Lecture des produits mis en avant (`Vedette = 1`, 4 maximum) |
+| **Notre carte** `/carte` | Lecture de tout le catalogue, groupé par catégorie |
+| **Commander** `/contact` | **Écriture** des messages clients dans `patisserie.Messages` |
+| **Santé** `/sante` | Contrôle technique : `{"statut": "ok", "produits": 10}` |
+
+Au premier lancement, `app.py` crée automatiquement le schéma **`patisserie`** (tables `Categories`, `Produits`, `Messages`) et insère le catalogue initial (10 produits : layer cakes, marbré, tiramisus, crêpes, cookies). Le script équivalent est fourni dans [`sql/schema.sql`](sql/schema.sql). Les données AdventureWorksLT (schéma `SalesLT`) restent intactes.
+
+Le nom de la boutique est modifiable sans toucher au code via le paramètre d'application `SHOP_NAME` de l'App Service.
+
+### Le catalogue est piloté par la base
+
+Le site **ne stocke aucun produit dans son code** : à chaque visite, il interroge la base. Un produit ajouté dans `patisserie.Produits` apparaît **immédiatement** sur la page **Notre carte**, sans redéploiement.
+
+**Exemple : ajouter un produit** (Éditeur de requête de `sqldb-techit-clients`) :
+
+```sql
+INSERT INTO patisserie.Produits (CategorieId, Nom, Description, Prix, Unite, Emoji, Vedette)
+SELECT Id, N'Cheesecake citron', N'Base biscuitée, crème citronnée onctueuse.', 38.00, N'8 parts', N'🍋', 0
+FROM patisserie.Categories
+WHERE Nom = N'Gâteaux';
+```
+
+→ Après actualisation de **Notre carte**, le cheesecake apparaît dans la catégorie **Gâteaux**.
+
+**Autres opérations :**
+
+| Action | Requête | Effet sur le site |
+|--------|---------|-------------------|
+| Changer un prix | `UPDATE patisserie.Produits SET Prix = 48.00 WHERE Nom = N'Layer cake chocolat & framboise';` | Nouveau prix affiché |
+| Masquer un produit | `UPDATE patisserie.Produits SET Disponible = 0 WHERE Nom = N'Tiramisu familial';` | Le produit disparaît de la carte |
+| Mettre en avant | `UPDATE patisserie.Produits SET Vedette = 1 WHERE Nom = N'Cheesecake citron';` | Le produit peut apparaître sur l'accueil (4 vedettes max) |
+| Lire les commandes | `SELECT * FROM patisserie.Messages ORDER BY DateEnvoi DESC;` | Messages envoyés depuis la page Commander |
+
+> Le préfixe `N` devant les textes (`N'…'`) est nécessaire pour les accents et les emojis (type `NVARCHAR`).
+
+> ⚠️ **Pare-feu** : la règle d'IP client a été supprimée à l'étape 6. Pour utiliser l'Éditeur de requête, l'ajouter temporairement : **sql-techit-prod-aa** → **Mise en réseau** → **+ Ajouter l'adresse IPv4 de votre client** → **Enregistrer**, puis la supprimer après usage.
+
+**Démonstration (soutenance)** : modification d'un prix en SQL en direct, puis actualisation de la page → le nouveau prix s'affiche.
 
 ---
 
@@ -312,7 +360,7 @@ az sql server firewall-rule delete -g rg-techit-prod-aa -s sql-techit-prod-aa -n
 | Exception « services Azure » | ❌ Désactivée |
 | Plage `0.0.0.0 – 255.255.255.255` | ❌ Aucune |
 
-✅ Le site affiche toujours les 10 clients après restriction.
+✅ Le site lit toujours la base après restriction.
 
 ---
 
@@ -394,7 +442,15 @@ az monitor metrics alert create -g rg-techit-prod-aa -n alert-app-http5xx \
 ```
 techit-web/
 ├── .github/workflows/main_app-techit-web-aa.yml   # CI/CD GitHub Actions (généré par Azure)
-├── app.py                                        # Application Flask : page vitrine + lecture SQL
+├── app.py                                        # Application Flask : routes, accès Azure SQL, création du schéma
 ├── requirements.txt                              # flask, pymssql, gunicorn
+├── templates/                                    # Pages HTML (Jinja2)
+│   ├── base.html                                 # Gabarit commun (en-tête, pied de page)
+│   ├── index.html                                # Accueil + produits vedettes
+│   ├── carte.html                                # Catalogue par catégorie
+│   ├── contact.html                              # Formulaire de commande
+│   └── _produit.html                             # Carte produit réutilisable
+├── static/style.css                              # Feuille de style
+├── sql/schema.sql                                # Schéma « patisserie » (documentation)
 └── README.md                                     # Ce document
 ```
