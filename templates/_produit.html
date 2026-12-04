@@ -1,0 +1,11 @@
+<article class="carte-produit">
+  <div class="produit-visuel" aria-hidden="true">{{ p.Emoji }}</div>
+  <div class="produit-corps">
+    <h3>{{ p.Nom }}</h3>
+    <p class="produit-desc">{{ p.Description }}</p>
+    <div class="produit-pied">
+      <span class="produit-unite">{{ p.Unite }}</span>
+      <span class="produit-prix">{{ p.Prix | prix }}</span>
+    </div>
+  </div>
+</article>

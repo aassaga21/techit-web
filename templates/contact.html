@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}Commander{% endblock %}
+{% block contenu %}
+<section class="bandeau">
+  <div class="conteneur">
+    <h1>Commander ou nous écrire</h1>
+    <p>Indiquez vos envies, la date souhaitée et le nombre de personnes : nous vous répondons rapidement.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur contact">
+    {% if envoye %}
+      <p class="alerte alerte-ok">Merci ! Votre message a bien été enregistré. Nous revenons vers vous très vite.</p>
+    {% endif %}
+    {% if erreur %}
+      <p class="alerte alerte-erreur">{{ erreur }}</p>
+    {% endif %}
+
+    <form method="post" class="formulaire">
+      <label>Votre nom
+        <input type="text" name="nom" maxlength="100" required value="{{ form.nom or '' }}">
+      </label>
+      <label>Votre e-mail
+        <input type="email" name="email" maxlength="200" required value="{{ form.email or '' }}">
+      </label>
+      <label>Votre message
+        <textarea name="message" rows="6" maxlength="2000" required
+          placeholder="Ex. : un layer cake chocolat-framboise pour 8 personnes, le samedi 20 décembre.">{{ form.message or '' }}</textarea>
+      </label>
+      <button type="submit" class="bouton">Envoyer</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{{ boutique.nom }}{% endblock %} · {{ boutique.nom }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="entete">
+    <div class="conteneur entete-inner">
+      <a class="logo" href="{{ url_for('accueil') }}">
+        <span class="logo-icone" aria-hidden="true">🧁</span>
+        <span>{{ boutique.nom }}</span>
+      </a>
+      <nav class="menu">
+        <a href="{{ url_for('accueil') }}" class="{{ 'actif' if request.endpoint == 'accueil' }}">Accueil</a>
+        <a href="{{ url_for('carte') }}" class="{{ 'actif' if request.endpoint == 'carte' }}">Notre carte</a>
+        <a href="{{ url_for('contact') }}" class="bouton bouton-petit">Commander</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% if erreur and request.endpoint != 'contact' %}
+      <div class="conteneur"><p class="alerte alerte-erreur">{{ erreur }}</p></div>
+    {% endif %}
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied-inner">
+      <div>
+        <strong>{{ boutique.nom }}</strong><br>
+        Pâtisseries maison · {{ boutique.zone }}
+      </div>
+      <div class="pied-tech">
+        Hébergé sur Azure App Service · catalogue servi par Azure SQL Database
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
