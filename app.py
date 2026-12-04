@@ -48,6 +48,29 @@ BOUTIQUE = {
     "quantite_max": 20,    # par produit
 }
 
+# Vidéo de fond de la page d'accueil :
+#  1) variable d'application HERO_VIDEO (lien https direct vers un .mp4), sinon
+#  2) fichier static/videos/accueil.mp4 s'il existe, sinon pas de vidéo.
+VIDEO_LOCALE = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "static", "videos", "accueil.mp4")
+
+
+def video_accueil():
+    lien = os.environ.get("HERO_VIDEO", "").strip()
+    if lien.startswith("https://"):
+        return lien
+    if os.path.isfile(VIDEO_LOCALE):
+        return url_for("static", filename="videos/accueil.mp4")
+    return None
+
+
+# Épingle Pinterest affichée à droite de l'accueil (widget officiel Pinterest).
+# Variable d'application PINTEREST_PIN = numéro de l'épingle ; "0" pour la masquer.
+def epingle_accueil():
+    pin = os.environ.get("PINTEREST_PIN", "876864989968067504").strip()
+    return pin if pin.isdigit() and pin != "0" else None
+
+
 STATUTS = ["En attente", "Confirmée", "Prête", "Retirée", "Annulée"]
 
 # ==========================================================================
@@ -457,7 +480,8 @@ def date_retrait_min():
 @app.context_processor
 def inject_globals():
     return {"boutique": BOUTIQUE, "client": client_connecte(), "nb_articles": nb_articles(),
-            "csrf_token": csrf_token}
+            "csrf_token": csrf_token, "video_accueil": video_accueil,
+            "epingle_accueil": epingle_accueil}
 
 
 @app.template_filter("prix")
