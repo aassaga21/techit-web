@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titre %}Administration{% endblock %}
+{% block contenu %}
+<section class="bandeau bandeau-admin">
+  <div class="conteneur">
+    <h1>Administration</h1>
+    <p>Suivi et validation des commandes, triées par date de retrait.</p>
+    <nav class="onglets">
+      <a href="{{ url_for('admin') }}" class="onglet actif">Commandes</a>
+      <a href="{{ url_for('admin_messages') }}" class="onglet">Messages</a>
+    </nav>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur">
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
+
+    <div class="filtres">
+      <a href="{{ url_for('admin') }}" class="filtre {{ 'actif' if not statut_actif }}">
+        Toutes <span>{{ compteurs.values() | sum }}</span></a>
+      {% for s in statuts %}
+        <a href="{{ url_for('admin', statut=s) }}" class="filtre {{ 'actif' if statut_actif == s }}">
+          {{ s }} <span>{{ compteurs.get(s, 0) }}</span></a>
+      {% endfor %}
+    </div>
+
+    {% for c in commandes %}
+      <article class="commande" id="commande-{{ c.Id }}">
+        <header class="commande-entete">
+          <div>
+            <h2>Commande n° {{ c.Id }} · {{ c.Client }}</h2>
+            <p class="texte-doux petit">
+              <a class="lien" href="mailto:{{ c.Email }}">{{ c.Email }}</a> ·
+              passée le {{ c.DateCommande | date_fr }} · retrait le <strong>{{ c.DateRetrait | date_fr }}</strong>
+            </p>
+          </div>
+          <span class="statut statut-{{ c.Statut | statut_classe }}">{{ c.Statut }}</span>
+        </header>
+
+        <table class="commande-lignes">
+          <thead><tr><th>Produit</th><th>Qté</th><th>Prix</th><th>Sous-total</th></tr></thead>
+          <tbody>
+            {% for l in c.lignes %}
+              <tr><td>{{ l.Nom }}</td><td>{{ l.Quantite }}</td><td>{{ l.Prix | prix }}</td><td>{{ (l.Prix * l.Quantite) | prix }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><td colspan="3">Total</td><td><strong>{{ c.Total | prix }}</strong></td></tr></tfoot>
+        </table>
+
+        {% if c.Message %}<p class="commande-message"><strong>Message du client :</strong> {{ c.Message }}</p>{% endif %}
+
+        <form method="post" action="{{ url_for('admin_statut', commande_id=c.Id) }}" class="changer-statut">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="filtre" value="{{ statut_actif }}">
+          <label for="statut-{{ c.Id }}">Statut</label>
+          <select id="statut-{{ c.Id }}" name="statut">
+            {% for s in statuts %}<option value="{{ s }}" {{ 'selected' if s == c.Statut }}>{{ s }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="bouton bouton-petit">Mettre à jour</button>
+        </form>
+      </article>
+    {% else %}
+      {% if not erreur %}<p class="vide">Aucune commande{{ ' « ' ~ statut_actif ~ ' »' if statut_actif }}.</p>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

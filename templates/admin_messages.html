@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}Messages{% endblock %}
+{% block contenu %}
+<section class="bandeau bandeau-admin">
+  <div class="conteneur">
+    <h1>Administration</h1>
+    <p>Messages reçus via le formulaire Contact (50 derniers).</p>
+    <nav class="onglets">
+      <a href="{{ url_for('admin') }}" class="onglet">Commandes</a>
+      <a href="{{ url_for('admin_messages') }}" class="onglet actif">Messages</a>
+    </nav>
+  </div>
+</section>
+
+<section class="section">
+  <div class="conteneur">
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
+    {% for m in messages %}
+      <article class="commande">
+        <header class="commande-entete">
+          <div>
+            <h2>{{ m.Nom }}</h2>
+            <p class="texte-doux petit"><a class="lien" href="mailto:{{ m.Email }}">{{ m.Email }}</a> · {{ m.DateEnvoi | date_fr }}</p>
+          </div>
+        </header>
+        <p class="commande-message">{{ m.Message }}</p>
+      </article>
+    {% else %}
+      {% if not erreur %}<p class="vide">Aucun message pour le moment.</p>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -12,7 +12,7 @@
       </p>
       <div class="hero-actions">
         <a href="{{ url_for('carte') }}" class="bouton">Découvrir la carte</a>
-        <a href="{{ url_for('contact') }}" class="bouton bouton-secondaire">Passer une commande</a>
+        <a href="{{ url_for('a_propos') }}" class="bouton bouton-secondaire">Qui sommes-nous ?</a>
       </div>
     </div>
     <div class="hero-visuel" aria-hidden="true">
@@ -26,15 +26,14 @@
 
 <section class="section">
   <div class="conteneur">
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
     <div class="section-titre">
       <h2>Les incontournables</h2>
       <a href="{{ url_for('carte') }}" class="lien">Voir toute la carte →</a>
     </div>
     {% if vedettes %}
       <div class="grille">
-        {% for p in vedettes %}
-          {% include "_produit.html" %}
-        {% endfor %}
+        {% for p in vedettes %}{% include "_produit.html" %}{% endfor %}
       </div>
     {% elif not erreur %}
       <p class="vide">Le catalogue arrive bientôt.</p>
@@ -45,7 +44,7 @@
 <section class="section section-douce">
   <div class="conteneur atouts">
     <div class="atout"><span>🧈</span><h3>Fait maison</h3><p>Tout est préparé à la main, sans préparation industrielle.</p></div>
-    <div class="atout"><span>📅</span><h3>Sur commande</h3><p>Vos pâtisseries sont préparées pour la date que vous choisissez.</p></div>
+    <div class="atout"><span>📅</span><h3>Sur commande</h3><p>Commandez au moins {{ boutique.delai_jours }} jours à l'avance, retrait à la date choisie.</p></div>
     <div class="atout"><span>📍</span><h3>En local</h3><p>Pour Saint-Julien-en-Genevois, Genève et alentours.</p></div>
   </div>
 </section>

@@ -1,32 +1,28 @@
 {% extends "base.html" %}
-{% block titre %}Commander{% endblock %}
+{% block titre %}Contact{% endblock %}
 {% block contenu %}
 <section class="bandeau">
   <div class="conteneur">
-    <h1>Commander ou nous écrire</h1>
-    <p>Indiquez vos envies, la date souhaitée et le nombre de personnes : nous vous répondons rapidement.</p>
+    <h1>Nous écrire</h1>
+    <p>Une question, un gâteau sur mesure, une allergie à signaler ? Nous vous répondons rapidement.
+       Pour commander directement, passez par <a class="lien" href="{{ url_for('carte') }}">la carte</a>.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="conteneur contact">
-    {% if envoye %}
-      <p class="alerte alerte-ok">Merci ! Votre message a bien été enregistré. Nous revenons vers vous très vite.</p>
-    {% endif %}
-    {% if erreur %}
-      <p class="alerte alerte-erreur">{{ erreur }}</p>
-    {% endif %}
-
+    {% if erreur %}<p class="alerte alerte-erreur">{{ erreur }}</p>{% endif %}
     <form method="post" class="formulaire">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <label>Votre nom
-        <input type="text" name="nom" maxlength="100" required value="{{ form.nom or '' }}">
+        <input type="text" name="nom" maxlength="100" required value="{{ form.nom or (client.nom if client else '') }}">
       </label>
       <label>Votre e-mail
         <input type="email" name="email" maxlength="200" required value="{{ form.email or '' }}">
       </label>
       <label>Votre message
         <textarea name="message" rows="6" maxlength="2000" required
-          placeholder="Ex. : un layer cake chocolat-framboise pour 8 personnes, le samedi 20 décembre.">{{ form.message or '' }}</textarea>
+          placeholder="Ex. : un layer cake pour 20 personnes, est-ce possible ?">{{ form.message or '' }}</textarea>
       </label>
       <button type="submit" class="bouton">Envoyer</button>
     </form>
