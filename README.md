@@ -84,6 +84,11 @@ flowchart LR
 
 - Groupe de ressources **`rg-techit-prod-aa`** en **Sweden Central**.
 - Étiquettes : `Environnement: Production`, `Client: TechIT`, `Proprietaire: Alexandra Assaga`.
+<img width="800" height="371" alt="image" src="https://github.com/user-attachments/assets/cb7e9f2e-622c-4a89-b2f6-6ad6c58e1041" />
+<img width="800" height="371" alt="image" src="https://github.com/user-attachments/assets/62c84e02-0212-4af9-91b6-3bc741a1acf2" />
+<img width="800" height="370" alt="image" src="https://github.com/user-attachments/assets/d7f6d7f6-5280-4902-89a4-568db31e47ca" />
+<img width="800" height="373" alt="image" src="https://github.com/user-attachments/assets/4600a5a2-3786-40e3-ab9f-194651181d5a" />
+<img width="800" height="369" alt="image" src="https://github.com/user-attachments/assets/1337b07e-7cda-42df-8336-8b48e27ac3f9" />
 
 ### Alerte de budget (Cost Management)
 
@@ -94,6 +99,16 @@ Budget existant `budget_mensuel_50_euro_cours_azure` (50 USD/mois – la devise 
 | Coût réel | **20 %** | **10 $US** | Alerte précoce (≈ 10 € demandés par l'énoncé) |
 | Coût réel | 80 % | 40 $US | Proche de la limite |
 | Coût prévu | 100 % | 50 $US | Prévision de dépassement |
+
+<img width="1906" height="885" alt="image" src="https://github.com/user-attachments/assets/a98feb0d-2f38-42e7-9118-5b2350456227" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/57fec4ef-cf5c-4ff8-96f3-04782648d843" />
+<img width="1906" height="887" alt="image" src="https://github.com/user-attachments/assets/bc5defe6-c03b-494c-9290-b9ff978eedcd" />
+<img width="1902" height="886" alt="image" src="https://github.com/user-attachments/assets/76064d01-96af-4db0-a1f8-4017241fdde1" />
+<img width="1906" height="576" alt="image" src="https://github.com/user-attachments/assets/67a84d22-026e-4591-aa19-fdbaaeccd24b" />
+<img width="1906" height="880" alt="image" src="https://github.com/user-attachments/assets/61b0bf1e-1747-47d1-b52f-ac891cd9c055" />
+<img width="1901" height="885" alt="image" src="https://github.com/user-attachments/assets/da0e4bde-0f2b-4e12-af87-7b35eb01a818" />
+<img width="1906" height="890" alt="image" src="https://github.com/user-attachments/assets/fd88f7e1-c64e-4774-b47e-b54c4e0889ac" />
+
 
 > Un budget ne bloque pas les ressources : il envoie uniquement des notifications. Les données de coût ont un délai de plusieurs heures.
 
@@ -109,6 +124,15 @@ Budget existant `budget_mensuel_50_euro_cours_azure` (50 USD/mois – la devise 
 
 - Chiffrement VNet, Azure Bastion (Basic) et Pare-feu Azure **non activés** à la création (services payants).
 - Le sous-réseau `default` a été renommé en `snet-public`.
+
+<img width="1906" height="885" alt="image" src="https://github.com/user-attachments/assets/c5fa1503-3a66-475b-9e1c-185b991e54ae" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/d4e8a241-bfa8-485f-a455-55811a6476e5" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/1190f0dd-9232-47b1-8329-1e29647b8db4" />
+<img width="1906" height="886" alt="image" src="https://github.com/user-attachments/assets/c4439b77-ccb0-42d7-b1e0-66a7682cd2f9" />
+<img width="1906" height="881" alt="image" src="https://github.com/user-attachments/assets/8912788a-886f-4f07-97a9-db4b5bd22cc0" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/74294b7d-37e5-4abc-b8fd-51066b7453e0" />
+<img width="1906" height="891" alt="image" src="https://github.com/user-attachments/assets/0aeac91f-8dbf-47d3-871f-bbb87461dfaa" />
+<img width="1906" height="884" alt="image" src="https://github.com/user-attachments/assets/f8f996cd-5309-496f-90a9-9495584cb055" />
 
 ---
 
@@ -127,6 +151,23 @@ Budget existant `budget_mensuel_50_euro_cours_azure` (50 USD/mois – la devise 
 
 **Migration simulée** : chargement de la base d'exemple **AdventureWorksLT** à la création (*Paramètres supplémentaires → Utiliser des données existantes → Exemple*), plutôt qu'un import `.bacpac` qui aurait nécessité un compte de stockage.
 
+<img width="1906" height="880" alt="image" src="https://github.com/user-attachments/assets/148c99ca-0c30-4efb-944c-aad8ce21dd5f" />
+<img width="1906" height="891" alt="image" src="https://github.com/user-attachments/assets/bb8fcad7-d083-4238-bdbf-12d710b3084d" />
+<img width="1906" height="809" alt="image" src="https://github.com/user-attachments/assets/24bbd9d0-322f-423f-8403-5d74dbf738c3" />
+<img width="1906" height="408" alt="image" src="https://github.com/user-attachments/assets/b737008c-e18b-4427-a1a2-02bfa1398d16" />
+<img width="1906" height="884" alt="image" src="https://github.com/user-attachments/assets/0a4d5b99-c0a0-4d58-b232-e9187f372230" />
+<img width="1906" height="718" alt="image" src="https://github.com/user-attachments/assets/f37407ed-cd2f-480e-b4ec-efd6e013b6ac" />
+<img width="1906" height="887" alt="image" src="https://github.com/user-attachments/assets/93ebd212-ac06-41fa-b5be-55eb8776a166" />
+<img width="1906" height="881" alt="image" src="https://github.com/user-attachments/assets/8a1011dc-af95-44bf-b48f-07cba1c1018a" />
+<img width="1906" height="886" alt="image" src="https://github.com/user-attachments/assets/ae71a519-cc27-4635-8b76-567f0a6bc087" />
+<img width="1906" height="815" alt="image" src="https://github.com/user-attachments/assets/709162d0-6239-4a89-9316-1efda7104163" />
+<img width="1905" height="885" alt="image" src="https://github.com/user-attachments/assets/a690dade-50bf-4ce3-b447-9da824bdd56a" />
+<img width="1906" height="885" alt="image" src="https://github.com/user-attachments/assets/b0cff456-b63c-45ec-997d-fd9d6943041d" />
+<img width="1906" height="887" alt="image" src="https://github.com/user-attachments/assets/418db56d-065e-4d19-a018-31c6f1f38903" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/bac44423-abf4-46d6-abae-3e3f23863c07" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/37bfaf7c-ebf9-498b-a3ed-29cbb6be3ed6" />
+
+
 **Vérification** (Éditeur de requête) :
 
 ```sql
@@ -134,7 +175,12 @@ SELECT TOP 10 CustomerID, FirstName, LastName, CompanyName, EmailAddress
 FROM SalesLT.Customer;
 ```
 
-✅ 10 lignes retournées.
+<img width="1906" height="887" alt="image" src="https://github.com/user-attachments/assets/f02c8d6d-18b0-4591-8c17-9d17c306aa9b" />
+<img width="1906" height="893" alt="image" src="https://github.com/user-attachments/assets/42ba0d25-9024-43f1-8f85-65b72461d78d" />
+<img width="1906" height="881" alt="image" src="https://github.com/user-attachments/assets/1284a0b3-d50e-4fea-a4a5-85e63fcde74c" />
+<img width="1906" height="883" alt="image" src="https://github.com/user-attachments/assets/22484d9f-7805-4a9b-b866-b890a2d04984" />
+
+Résultat attendu: 10 lignes retournées.
 
 ---
 
@@ -149,7 +195,21 @@ FROM SalesLT.Customer;
 | Application Insights / Defender | Non (facturés) |
 | Authentification de base | Désactivée |
 
-> ⚠️ **Nom d'hôte par défaut unique** : Azure active désormais d'office cette option. L'URL est donc `app-techit-web-aa-bth8h4dta0b8arb3.swedencentral-01.azurewebsites.net` et non `app-techit-web-aa.azurewebsites.net`.
+<img width="1906" height="887" alt="image" src="https://github.com/user-attachments/assets/28fa94c0-a4ac-401d-a189-ccb6e99ef470" />
+<img width="1906" height="816" alt="image" src="https://github.com/user-attachments/assets/0fe0d0c9-27eb-48a1-9b1e-a4f3391305ca" />
+<img width="1906" height="812" alt="image" src="https://github.com/user-attachments/assets/80685ce5-6ba7-4894-b165-1eeaa45cb0aa" />
+<img width="1905" height="885" alt="image" src="https://github.com/user-attachments/assets/640a6f0f-56b5-4bef-bdf3-a4895afd4873" />
+<img width="1906" height="879" alt="image" src="https://github.com/user-attachments/assets/349d9020-4909-4db2-b22b-0eb4af244460" />
+<img width="1568" height="732" alt="image" src="https://github.com/user-attachments/assets/54329157-a119-4921-9e19-f05e758dc763" />
+<img width="1906" height="880" alt="image" src="https://github.com/user-attachments/assets/14691a18-4acb-48e8-95fb-91f3871c97ca" />
+<img width="1906" height="882" alt="image" src="https://github.com/user-attachments/assets/41a86a90-61ec-4d78-b025-32b62f17a5ad" />
+<img width="1906" height="878" alt="image" src="https://github.com/user-attachments/assets/4ca20431-cf5d-436b-a741-4e70fc3b992c" />
+<img width="1906" height="878" alt="image" src="https://github.com/user-attachments/assets/17ee27a8-926c-4ac3-bf56-d4738c442f49" />
+
+
+> Attention: **Nom d'hôte par défaut unique** : Azure active désormais d'office cette option. L'URL est donc `app-techit-web-aa-bth8h4dta0b8arb3.swedencentral-01.azurewebsites.net` et non `app-techit-web-aa.azurewebsites.net`.
+
+<img width="1906" height="885" alt="image" src="https://github.com/user-attachments/assets/b053c5fc-3495-488d-a333-7c6e4b7e1ae4" />
 
 ### Déploiement continu (GitHub Actions)
 
