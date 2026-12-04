@@ -32,7 +32,7 @@ flowchart LR
     user([Utilisateur Internet]) -- HTTPS --> app
 
     subgraph rg[rg-techit-prod-aa · Sweden Central]
-        app[App Service F1<br/>app-techit-web-aa<br/>Site pâtisserie Flask]
+        app[App Service F1<br/>app-techit-web-aa<br/>Site pâtisserie Flask<br/>catalogue · panier · comptes · admin]
 
         subgraph vnet[vnet-techit-prod-aa · 10.0.0.0/16]
             subgraph pub[snet-public · 10.0.1.0/24]
@@ -71,7 +71,7 @@ flowchart LR
 | Serveur SQL logique | `sql-techit-prod-aa` | — | Gratuit |
 | Base SQL | `sqldb-techit-clients` | Free offer, Usage général Serverless Gen5 | **0 $** (auto-pause à la limite) |
 | Plan App Service | `ASP-rgtechitprodaa-b7cd` | **F1 Gratuit** (Linux) | **0 $** |
-| Web App | `app-techit-web-aa` | Python 3.12 | **0 $** |
+| Web App | `app-techit-web-aa` | Python 3.12 – site pâtisserie Flask | **0 $** |
 | VMs | `vm-techit-int01`, `vm-techit-int02` | Standard_B2ats_v2, SSD Standard | ~7 $/mois chacune (24h/24) |
 | Accès admin | Azure Bastion **Developer** | Partagé | **Gratuit** |
 | Groupe d'actions | `ag-techit-email-aa` | E-mail | Gratuit |
@@ -233,48 +233,189 @@ L'application la lit via la variable `SQLAZURECONNSTR_TechitDb` – **aucun mot 
 
 ## Site vitrine pâtisserie & gestion du catalogue
 
-L'application de démonstration a ensuite été remplacée par un **site vitrine de pâtisserie maison** (« Les Douceurs d'Alex », Saint-Julien-en-Genevois & Genève), connecté à la même base `sqldb-techit-clients`.
+L'application de démonstration a ensuite été remplacée par un **site de pâtisserie maison avec commande en ligne** (« Les Douceurs d'Alex », Saint-Julien-en-Genevois & Genève), connecté à la même base `sqldb-techit-clients`.
 
-| Page | Interaction avec la base |
-|------|--------------------------|
-| **Accueil** `/` | Lecture des produits mis en avant (`Vedette = 1`, 4 maximum) |
-| **Notre carte** `/carte` | Lecture de tout le catalogue, groupé par catégorie |
-| **Commander** `/contact` | **Écriture** des messages clients dans `patisserie.Messages` |
-| **Santé** `/sante` | Contrôle technique : `{"statut": "ok", "produits": 10}` |
+### Pages du site
 
-Au premier lancement, `app.py` crée automatiquement le schéma **`patisserie`** (tables `Categories`, `Produits`, `Messages`) et insère le catalogue initial (10 produits : layer cakes, marbré, tiramisus, crêpes, cookies). Le script équivalent est fourni dans [`sql/schema.sql`](sql/schema.sql). Les données AdventureWorksLT (schéma `SalesLT`) restent intactes.
+| Page | Accès | Interaction avec la base |
+|------|-------|--------------------------|
+| **Accueil** `/` | Public | Lecture des produits mis en avant (`Vedette = 1`) + widget Pinterest |
+| **Notre carte** `/carte` | Public | Lecture du catalogue (16 produits, 4 catégories) avec photos |
+| **À propos** `/a-propos` | Public | — |
+| **Contact** `/contact` | Public | **Écriture** dans `patisserie.Messages` |
+| **Panier** `/panier` | Public | Prix relus en base ; quantités, date de retrait (48 h min.) et message |
+| **Inscription / Connexion** | Public | **Écriture / lecture** dans `patisserie.Clients` (mot de passe haché) |
+| **Mes commandes** `/mes-commandes` | Client connecté | Historique lu dans `Commandes` + `LignesCommande` |
+| **Administration** `/admin` | Admin | Liste des commandes, filtre et **changement de statut** |
+| **Messages** `/admin/messages` | Admin | Lecture de `patisserie.Messages` |
+| **Santé** `/sante` | Public | Contrôle technique : `{"statut": "ok", "produits": 16}` |
 
-Le nom de la boutique est modifiable sans toucher au code via le paramètre d'application `SHOP_NAME` de l'App Service.
+Parcours d'une commande : le client ajoute des produits à son **panier**, se connecte, choisit une **date de retrait** et écrit un **message** (ex. « Joyeux anniversaire Tom »). La commande est créée « En attente ». Dans **Administration**, je la passe en *Confirmée → Prête → Retirée* (ou *Annulée*) ; le client voit le nouveau statut dans **Mes commandes**.
+
+### Paramètres de l'App Service
+
+Tous les secrets et réglages sont dans **App Service → Variables d'environnement** : **aucun secret dans le code ni sur GitHub**.
+
+| Nom | Type | Rôle |
+|-----|------|------|
+| `TechitDb` | Chaîne de connexion (SQLAzure) | Accès à la base (lu via `SQLAZURECONNSTR_TechitDb`) |
+| `SECRET_KEY` | Paramètre d'application | Signe le cookie de session (connexion, panier). Valeur aléatoire, **jamais publiée** |
+| `ADMIN_EMAILS` | Paramètre d'application | Adresse(s) qui obtiennent le rôle admin à l'inscription |
+| `SHOP_NAME` | Paramètre d'application *(optionnel)* | Nom de la boutique affiché |
+| `PINTEREST_PIN` | Paramètre d'application *(optionnel)* | Numéro de l'épingle affichée sur l'accueil (`0` pour la masquer) |
+| `HERO_VIDEO` | Paramètre d'application *(optionnel)* | Lien `https://…mp4` d'une vidéo de fond pour l'accueil |
+
+### Les tables de la base (schéma `patisserie`)
+
+Au premier lancement, `app.py` crée automatiquement le schéma **`patisserie`** et ses tables, puis insère le catalogue initial. Le script équivalent est fourni dans [`sql/schema.sql`](sql/schema.sql). Les données AdventureWorksLT (schéma `SalesLT`) restent intactes.
+
+```mermaid
+erDiagram
+    Categories ||--o{ Produits : contient
+    Clients ||--o{ Commandes : passe
+    Commandes ||--|{ LignesCommande : contient
+    Produits ||--o{ LignesCommande : "est commande dans"
+    Categories {
+        int Id PK
+        nvarchar Nom
+        int Ordre
+    }
+    Produits {
+        int Id PK
+        int CategorieId FK
+        nvarchar Nom
+        decimal Prix
+        nvarchar Image
+        bit Vedette
+        bit Disponible
+    }
+    Clients {
+        int Id PK
+        nvarchar Email UK
+        nvarchar MotDePasse
+        bit EstAdmin
+    }
+    Commandes {
+        int Id PK
+        int ClientId FK
+        date DateRetrait
+        nvarchar Message
+        decimal Total
+        nvarchar Statut
+    }
+    LignesCommande {
+        int Id PK
+        int CommandeId FK
+        int ProduitId FK
+        decimal PrixUnitaire
+        int Quantite
+    }
+    Messages {
+        int Id PK
+        nvarchar Email
+        nvarchar Message
+    }
+```
+
+| Table | Contenu |
+|-------|---------|
+| `Categories` | Gâteaux, Desserts à la cuillère, Crêpes, Cookies (avec ordre d'affichage) |
+| `Produits` | 16 produits : nom, description, prix, unité, photo (`Image` = lien URL), vedette, disponible |
+| `Clients` | Comptes : nom, e-mail unique, mot de passe **haché**, rôle `EstAdmin` |
+| `Commandes` | Une ligne par commande : client, date de retrait, message, total, statut |
+| `LignesCommande` | Détail des produits commandés (nom et prix **figés** au moment de la commande) |
+| `Messages` | Messages envoyés depuis la page Contact |
 
 ### Le catalogue est piloté par la base
 
-Le site **ne stocke aucun produit dans son code** : à chaque visite, il interroge la base. Un produit ajouté dans `patisserie.Produits` apparaît **immédiatement** sur la page **Notre carte**, sans redéploiement.
+Le site **ne stocke aucun produit dans son code** : à chaque visite, il interroge la base. Un produit ajouté, modifié ou masqué dans `patisserie.Produits` est visible **immédiatement** sur **Notre carte**, sans redéploiement.
 
-**Exemple : ajouter un produit** (Éditeur de requête de `sqldb-techit-clients`) :
+**Les photos** sont de simples liens enregistrés dans la colonne `Image`. Il faut le **lien direct de l'image** (clic droit → *Copier l'adresse de l'image*), qui commence par `https://i.pinimg.com/…` ou `https://images.pexels.com/…`, et **non** l'adresse de la page (`https://fr.pinterest.com/pin/…`). Sans photo, l'emoji du produit s'affiche.
+
+**Ajouter et modifier** (Éditeur de requête de `sqldb-techit-clients`) :
 
 ```sql
-INSERT INTO patisserie.Produits (CategorieId, Nom, Description, Prix, Unite, Emoji, Vedette)
-SELECT Id, N'Cheesecake citron', N'Base biscuitée, crème citronnée onctueuse.', 38.00, N'8 parts', N'🍋', 0
-FROM patisserie.Categories
-WHERE Nom = N'Gâteaux';
+-- Ajouter un produit
+INSERT INTO patisserie.Produits (CategorieId, Nom, Description, Prix, Unite, Emoji, Image, Vedette, Disponible)
+SELECT Id, N'Cheesecake vanille', N'Base biscuitée, crème onctueuse à la vanille.', 36.00,
+       N'8 parts', N'🍰', NULL, 0, 1
+FROM patisserie.Categories WHERE Nom = N'Gâteaux';
+
+-- Ajouter sa photo (lien direct de l'image)
+UPDATE patisserie.Produits SET Image = N'https://i.pinimg.com/....jpg' WHERE Id = 17;
+
+-- Changer un prix
+UPDATE patisserie.Produits SET Prix = 48.00 WHERE Id = 1;
+
+-- Mettre en avant sur l'accueil / retirer de la carte / remettre en vente
+UPDATE patisserie.Produits SET Vedette = 1 WHERE Id = 11;
+UPDATE patisserie.Produits SET Disponible = 0 WHERE Id = 17;
+UPDATE patisserie.Produits SET Disponible = 1 WHERE Id = 17;
+
+-- Valider une commande (équivalent du bouton de la page Administration)
+UPDATE patisserie.Commandes SET Statut = N'Confirmée' WHERE Id = 1;
 ```
 
-→ Après actualisation de **Notre carte**, le cheesecake apparaît dans la catégorie **Gâteaux**.
+**Vérifier** :
 
-**Autres opérations :**
+```sql
+-- Nombre de produits par catégorie (4 partout)
+SELECT c.Nom AS Categorie, COUNT(p.Id) AS NbProduits
+FROM patisserie.Categories c
+LEFT JOIN patisserie.Produits p ON p.CategorieId = c.Id AND p.Disponible = 1
+GROUP BY c.Nom, c.Ordre ORDER BY c.Ordre;
 
-| Action | Requête | Effet sur le site |
-|--------|---------|-------------------|
-| Changer un prix | `UPDATE patisserie.Produits SET Prix = 48.00 WHERE Nom = N'Layer cake chocolat & framboise';` | Nouveau prix affiché |
-| Masquer un produit | `UPDATE patisserie.Produits SET Disponible = 0 WHERE Nom = N'Tiramisu familial';` | Le produit disparaît de la carte |
-| Mettre en avant | `UPDATE patisserie.Produits SET Vedette = 1 WHERE Nom = N'Cheesecake citron';` | Le produit peut apparaître sur l'accueil (4 vedettes max) |
-| Lire les commandes | `SELECT * FROM patisserie.Messages ORDER BY DateEnvoi DESC;` | Messages envoyés depuis la page Commander |
+-- Catalogue complet, tel qu'il apparaît sur « Notre carte »
+SELECT p.Id, c.Nom AS Categorie, p.Nom, p.Prix, p.Vedette, p.Disponible,
+       CASE WHEN p.Image IS NULL THEN 'non' ELSE 'oui' END AS APhoto
+FROM patisserie.Produits p JOIN patisserie.Categories c ON c.Id = p.CategorieId
+ORDER BY c.Ordre, p.Id;
 
-> Le préfixe `N` devant les textes (`N'…'`) est nécessaire pour les accents et les emojis (type `NVARCHAR`).
+-- Clients inscrits (sans le mot de passe)
+SELECT Id, Nom, Email, EstAdmin, DateCreation FROM patisserie.Clients ORDER BY DateCreation DESC;
+
+-- Commandes avec leur client, puis détail d'une commande
+SELECT co.Id, cl.Nom AS Client, co.DateCommande, co.DateRetrait, co.Total, co.Statut
+FROM patisserie.Commandes co JOIN patisserie.Clients cl ON cl.Id = co.ClientId
+ORDER BY co.DateCommande DESC;
+
+SELECT NomProduit, PrixUnitaire, Quantite, PrixUnitaire * Quantite AS SousTotal
+FROM patisserie.LignesCommande WHERE CommandeId = 1;
+
+-- Messages reçus via la page Contact
+SELECT Id, Nom, Email, LEFT(Message, 80) AS Apercu, DateEnvoi
+FROM patisserie.Messages ORDER BY DateEnvoi DESC;
+```
+
+> Le préfixe `N` devant les textes (`N'…'`) est nécessaire pour les accents et les emojis (type `NVARCHAR`). Une apostrophe dans un texte s'écrit en double : `N'd''un caramel'`.
+
+> ⚠️ Toujours mettre un `WHERE Id = …` sur un `UPDATE`, sinon la modification s'applique à tous les produits.
 
 > ⚠️ **Pare-feu** : la règle d'IP client a été supprimée à l'étape 6. Pour utiliser l'Éditeur de requête, l'ajouter temporairement : **sql-techit-prod-aa** → **Mise en réseau** → **+ Ajouter l'adresse IPv4 de votre client** → **Enregistrer**, puis la supprimer après usage.
 
-**Démonstration (soutenance)** : modification d'un prix en SQL en direct, puis actualisation de la page → le nouveau prix s'affiche.
+### Sécurité applicative
+
+| Mesure | Détail |
+|--------|--------|
+| Mots de passe | Hachés avec `werkzeug` (scrypt), jamais stockés en clair |
+| Session | Cookie signé par `SECRET_KEY`, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS |
+| Formulaires | Jeton **CSRF** vérifié sur chaque `POST` |
+| Prix | Toujours **relus en base** au moment de la commande (le client ne peut pas modifier un prix) |
+| Rôle admin | Revérifié **en base** à chaque accès à `/admin` (403 sinon) |
+| Redirections | Uniquement vers des chemins internes du site (pas de redirection ouverte) |
+| Requêtes SQL | Toutes paramétrées (pas d'injection SQL) |
+
+### Accueil : widget Pinterest
+
+Une vidéo Pinterest est intégrée à droite de l'accueil grâce au **code d'intégration officiel** (`assets.pinterest.com/ext/embed.html?id=…`). Le cadre est réduit à 90 % et coupé en bas pour masquer le bandeau titre/auteur. Crédit vidéo : *Create Agency* via Pinterest.
+
+### Démonstration (soutenance)
+
+1. Ouvrir le site une première fois **avant** la soutenance pour réveiller la base serverless.
+2. Montrer **Notre carte** (16 produits avec photos lus dans Azure SQL).
+3. Passer une commande avec un compte client (navigation privée).
+4. La valider dans **Administration**, puis montrer le statut « Confirmée » côté client.
+5. Ajouter un produit en SQL, actualiser **Notre carte** : il apparaît sans redéploiement. Le retirer ensuite avec `Disponible = 0`.
 
 ---
 
@@ -492,6 +633,11 @@ az monitor metrics alert create -g rg-techit-prod-aa -n alert-app-http5xx \
 | Test port 1433 en échec depuis les VMs | `snet-private` sans sortie Internet + pare-feu SQL | Service Endpoint `Microsoft.Sql` + règle VNet |
 | Session Bastion figée | Association du NSG au sous-réseau | Reconnexion Bastion |
 | Validation de l'alerte bloquée (onglet Actions) | Groupe d'actions déjà créé en CLI | Sélection du groupe existant |
+| Upload GitHub : seuls 2 fichiers envoyés | `Ctrl + A` dans la fenêtre d'upload ne prend pas les dossiers | Glisser-déposer des dossiers depuis l'Explorateur, ou édition directe du fichier (crayon ✏️) |
+| Fichier non mis à jour malgré un déploiement réussi | Fichier envoyé dans le mauvais dossier ou upload ignoré | Vérifier la date du fichier dans le dépôt (`templates/`, `static/`) puis l'éditer directement |
+| Photos produits non affichées | Lien de la **page** (Pinterest, Pexels) au lieu du lien de l'**image** | Clic droit → *Copier l'adresse de l'image* (`i.pinimg.com`, `images.pexels.com`) |
+| `Incorrect syntax near '/'` dans l'Éditeur de requête | Caractères invisibles collés (espaces spéciaux, apostrophe typographique) | Requête recollée proprement, apostrophes retapées au clavier |
+| `Failed to fetch` / erreur 40613 dans l'Éditeur de requête | Session expirée ou base serverless en pause | Se déconnecter / reconnecter, attendre ~1 min puis relancer |
 
 **Amélioration possible (hors budget)** : App Service en plan Basic+ avec intégration VNet et point de terminaison privé SQL dans `snet-private`, pour supprimer totalement l'accès public à la base.
 
@@ -502,15 +648,24 @@ az monitor metrics alert create -g rg-techit-prod-aa -n alert-app-http5xx \
 ```
 techit-web/
 ├── .github/workflows/main_app-techit-web-aa.yml   # CI/CD GitHub Actions (généré par Azure)
-├── app.py                                        # Application Flask : routes, accès Azure SQL, création du schéma
+├── app.py                                        # Application Flask : routes, accès Azure SQL, création du schéma, sécurité
 ├── requirements.txt                              # flask, pymssql, gunicorn
 ├── templates/                                    # Pages HTML (Jinja2)
-│   ├── base.html                                 # Gabarit commun (en-tête, pied de page)
-│   ├── index.html                                # Accueil + produits vedettes
+│   ├── base.html                                 # Gabarit commun (menu, panier, messages, pied de page)
+│   ├── index.html                                # Accueil : produits vedettes + widget Pinterest
 │   ├── carte.html                                # Catalogue par catégorie
-│   ├── contact.html                              # Formulaire de commande
-│   └── _produit.html                             # Carte produit réutilisable
-├── static/style.css                              # Feuille de style
-├── sql/schema.sql                                # Schéma « patisserie » (documentation)
+│   ├── _produit.html                             # Carte produit réutilisable (photo, prix, ajout au panier)
+│   ├── a_propos.html                             # Présentation de la boutique
+│   ├── contact.html                              # Formulaire de contact
+│   ├── panier.html                               # Panier, date de retrait, message, validation
+│   ├── inscription.html / connexion.html         # Comptes clients
+│   ├── mes_commandes.html                        # Historique et statut des commandes
+│   ├── admin.html                                # Administration : commandes et statuts
+│   └── admin_messages.html                       # Administration : messages reçus
+├── static/
+│   ├── style.css                                 # Feuille de style
+│   ├── images/                                   # (optionnel) photos locales
+│   └── videos/                                   # (optionnel) vidéo de fond accueil.mp4
+├── sql/schema.sql                                # Schéma « patisserie » et requêtes utiles (documentation)
 └── README.md                                     # Ce document
 ```
