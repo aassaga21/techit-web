@@ -1,0 +1,3 @@
+Déposez ici la vidéo de fond de la page d accueil sous le nom : accueil.mp4
+(format MP4/H.264, 10-20 s, 1280x720 ou 1920x1080, idéalement moins de 10 Mo, sans son).
+Sans ce fichier, la page d accueil garde son visuel avec les bulles.

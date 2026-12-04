@@ -1,7 +1,15 @@
 {% extends "base.html" %}
 {% block titre %}Accueil{% endblock %}
 {% block contenu %}
-<section class="hero">
+{% set video = video_accueil() %}
+{% set epingle = epingle_accueil() %}
+<section class="hero{% if video %} hero-video{% endif %}">
+  {% if video %}
+  <video class="hero-fond" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+    <source src="{{ video }}" type="video/mp4">
+  </video>
+  <div class="hero-voile" aria-hidden="true"></div>
+  {% endif %}
   <div class="conteneur hero-inner">
     <div class="hero-texte">
       <p class="surtitre">{{ boutique.zone }}</p>
@@ -15,12 +23,20 @@
         <a href="{{ url_for('a_propos') }}" class="bouton bouton-secondaire">Qui sommes-nous ?</a>
       </div>
     </div>
+    {% if epingle %}
+    <div class="hero-epingle">
+      <iframe src="https://assets.pinterest.com/ext/embed.html?id={{ epingle }}"
+              width="345" height="714" frameborder="0" scrolling="no" loading="lazy"
+              title="Vidéo Pinterest : nos pâtisseries"></iframe>
+    </div>
+    {% elif not video %}
     <div class="hero-visuel" aria-hidden="true">
       <span class="bulle b1">🎂</span>
       <span class="bulle b2">🍪</span>
       <span class="bulle b3">☕</span>
       <span class="bulle b4">🥞</span>
     </div>
+    {% endif %}
   </div>
 </section>
 

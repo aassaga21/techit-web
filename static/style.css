@@ -68,6 +68,26 @@ a { color: inherit; }
 .b3 { width: 100px; height: 100px; font-size: 2.8rem; bottom: 10px; left: 0; }
 .b4 { width: 130px; height: 130px; font-size: 3.6rem; bottom: 0; right: 40px; background: #f3e4d7; }
 
+/* Hero avec vidéo de fond */
+.hero-video { position: relative; overflow: hidden; min-height: 78vh; display: flex; align-items: center; background: var(--chocolat); }
+.hero-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero-voile { position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(90deg, rgba(43,24,16,.78) 0%, rgba(43,24,16,.45) 55%, rgba(43,24,16,.15) 100%); }
+.hero-video .hero-inner { position: relative; z-index: 2; grid-template-columns: 1fr; }
+.hero-video .hero-texte { max-width: 640px; }
+.hero-video h1 { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.hero-video .hero-intro { color: #f6ece4; }
+.hero-video .surtitre { color: #ffc2d1; }
+.hero-video .bouton-secondaire { color: #fff !important; border-color: #fff; }
+.hero-video .bouton-secondaire:hover { background: #fff; color: var(--chocolat) !important; }
+@media (prefers-reduced-motion: reduce) { .hero-fond { display: none; } }
+
+/* Widget Pinterest à droite de l'accueil (345x714 réduit à 75 %) */
+.hero-epingle { justify-self: center; width: 259px; height: 536px; overflow: hidden;
+  border-radius: 22px; box-shadow: var(--ombre); background: var(--blanc); }
+.hero-epingle iframe { width: 345px; height: 714px; border: 0; transform: scale(.75); transform-origin: 0 0; display: block; }
+.hero-video .hero-inner:has(.hero-epingle) { grid-template-columns: 1.2fr .8fr; }
+
 /* Sections */
 .section { padding: 56px 0; }
 .section-douce { background: var(--creme-fonce); }
@@ -204,6 +224,7 @@ a { color: inherit; }
 @media (max-width: 800px) {
   .hero-inner { grid-template-columns: 1fr; }
   .hero-visuel { display: none; }
+  .hero-epingle { justify-self: start; }
   .atouts { grid-template-columns: 1fr; }
   .menu { gap: 14px; }
   .menu a:not(.bouton) { font-size: .9rem; }
